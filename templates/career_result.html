@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Career Analysis Result</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            color: #1f2937;
+        }
+
+        nav {
+            background: #111827;
+            padding: 20px 7%;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h2 {
+            color: white;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            color: #60a5fa;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 40px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            margin-bottom: 22px;
+
+            box-shadow:
+                0 5px 20px
+                rgba(0,0,0,0.08);
+        }
+
+        .heading {
+            text-align: center;
+        }
+
+        .heading h1 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .role {
+            color: #2563eb;
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .experience {
+            margin-top: 8px;
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .score {
+            font-size: 70px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-top: 25px;
+        }
+
+        .score-label {
+            color: #64748b;
+            font-size: 17px;
+        }
+
+        .recommendation {
+            font-size: 25px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .message {
+            margin-top: 10px;
+            color: #64748b;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns:
+                repeat(2,1fr);
+
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            background: #f8fafc;
+            padding: 22px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat strong {
+            display: block;
+            color: #2563eb;
+            font-size: 30px;
+            margin-bottom: 7px;
+        }
+
+        .stat span {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        /* SALARY */
+
+        .salary-box {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3,1fr);
+
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .salary-item {
+            background: #f8fafc;
+            padding: 22px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .salary-item strong {
+            display: block;
+            color: #16a34a;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .salary-item span {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .salary-subtitle {
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .salary-note {
+            margin-top: 18px;
+            color: #64748b;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* SKILLS */
+
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .skill {
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .matched {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .missing {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .neutral {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .info-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2,1fr);
+
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .info-item strong {
+            display: block;
+            color: #2563eb;
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .info-item span {
+            color: #64748b;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+
+            background: #2563eb;
+
+            color: white;
+
+            text-align: center;
+            text-decoration: none;
+
+            border-radius: 8px;
+
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width:700px) {
+
+            nav {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .stats,
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .salary-box {
+                grid-template-columns: 1fr;
+            }
+
+            .score {
+                font-size: 55px;
+            }
+
+            .heading h1 {
+                font-size: 26px;
+            }
+
+            .role {
+                font-size: 23px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<nav>
+
+    <h2>
+        Job Market Analyzer
+    </h2>
+
+    <div>
+
+        <a href="/">
+            Dashboard
+        </a>
+
+        <a href="/career">
+            Career Analyzer
+        </a>
+
+    </div>
+
+</nav>
+
+
+<div class="container">
+
+
+    <!-- RESULT -->
+
+    <div class="card heading">
+
+        <h1>
+            🎯 Career Analysis Result
+        </h1>
+
+        <div class="role">
+            {{ job_role }}
+        </div>
+
+        <div class="experience">
+
+            Experience:
+            {{ experience }}
+            years
+
+        </div>
+
+
+        <div class="score">
+
+            {{ final_score }}%
+
+        </div>
+
+
+        <div class="score-label">
+            Overall Career Match
+        </div>
+
+
+        <div class="recommendation">
+
+            {{ recommendation }}
+
+        </div>
+
+
+        <p class="message">
+
+            {{ message }}
+
+        </p>
+
+    </div>
+
+
+    <!-- SCORE BREAKDOWN -->
+
+    <div class="card">
+
+        <h2>
+            📊 Score Breakdown
+        </h2>
+
+
+        <div class="stats">
+
+            <div class="stat">
+
+                <strong>
+                    {{ skill_score }}%
+                </strong>
+
+                <span>
+                    Skill Match
+                </span>
+
+            </div>
+
+
+            <div class="stat">
+
+                <strong>
+                    {{ experience_score }}%
+                </strong>
+
+                <span>
+                    Experience Match
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ROLE INFORMATION -->
+
+    <div class="card">
+
+        <h2>
+            💼 Job Role Information
+        </h2>
+
+
+        <div class="info-grid">
+
+            <div class="info-item">
+
+                <strong>
+                    {{ role_job_count }}
+                </strong>
+
+                <span>
+                    Jobs Found For This Role
+                </span>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <strong>
+                    {{ role_average_experience }}
+                </strong>
+
+                <span>
+                    Average Required Experience
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SALARY -->
+
+    <div class="card">
+
+        <h2>
+            💰 Salary Information
+        </h2>
+
+        <p class="salary-subtitle">
+
+            Salary information based on
+            the selected job role.
+
+        </p>
+
+
+        {% if average_salary > 0 %}
+
+            <div class="salary-box">
+
+                <div class="salary-item">
+
+                    <strong>
+                        ${{ "{:,.0f}".format(min_salary) }}
+                    </strong>
+
+                    <span>
+                        Minimum Salary
+                    </span>
+
+                </div>
+
+
+                <div class="salary-item">
+
+                    <strong>
+                        ${{ "{:,.0f}".format(average_salary) }}
+                    </strong>
+
+                    <span>
+                        Average Salary
+                    </span>
+
+                </div>
+
+
+                <div class="salary-item">
+
+                    <strong>
+                        ${{ "{:,.0f}".format(max_salary) }}
+                    </strong>
+
+                    <span>
+                        Maximum Salary
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <p class="salary-note">
+
+                Salary values are based on
+                available dataset records
+                for this job role.
+
+            </p>
+
+        {% else %}
+
+            <div class="skills">
+
+                <span class="skill neutral">
+
+                    Salary information is not
+                    available for this job role.
+
+                </span>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- MATCHED SKILLS -->
+
+    <div class="card">
+
+        <h2>
+            ✅ Matched Skills
+        </h2>
+
+        <div class="skills">
+
+            {% for skill in matched_skills %}
+
+                <span class="skill matched">
+                    {{ skill }}
+                </span>
+
+            {% else %}
+
+                <span class="skill neutral">
+                    No matching skills found.
+                </span>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- RECOMMENDED SKILLS -->
+
+    <div class="card">
+
+        <h2>
+            📚 Recommended Skills
+        </h2>
+
+        <p
+            style="
+                color:#64748b;
+                margin-top:8px;
+            "
+        >
+
+            Skills you can develop to
+            improve your career match.
+
+        </p>
+
+
+        <div class="skills">
+
+            {% for skill in missing_skills %}
+
+                <span class="skill missing">
+                    {{ skill }}
+                </span>
+
+            {% else %}
+
+                <span class="skill matched">
+
+                    You have all the detected
+                    required skills.
+
+                </span>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- SELECTED SKILLS -->
+
+    <div class="card">
+
+        <h2>
+            🛠️ Your Selected Skills
+        </h2>
+
+        <div class="skills">
+
+            {% for skill in selected_skills %}
+
+                <span class="skill neutral">
+                    {{ skill }}
+                </span>
+
+            {% else %}
+
+                <span class="skill neutral">
+                    No skills selected.
+                </span>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- BUTTON -->
+
+    <a
+        href="/career"
+        class="btn"
+    >
+        Analyze Another Career →
+    </a>
+
+
+</div>
+
+
+<footer>
+
+    Job Market Skill Demand Analyzer
+
+    <br>
+
+    Career Recommendation System
+
+</footer>
+
+
+</body>
+
+</html>

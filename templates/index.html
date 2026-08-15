@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Job Market Skill Demand Analyzer</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <!-- =====================================================
+         NAVIGATION
+    ====================================================== -->
+
+    <nav class="navbar">
+
+        <h2>
+            Job Market Analyzer
+        </h2>
+
+        <div class="nav-links">
+
+            <a href="/">
+                Dashboard
+            </a>
+
+            <a href="/career">
+                Career Analyzer
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="header">
+
+        <h1>
+            📊 Job Market Skill Demand Analyzer
+        </h1>
+
+        <p>
+            Explore job market trends, skills, salaries,
+            industries and career opportunities.
+        </p>
+
+    </header>
+
+
+    <!-- =====================================================
+         MAIN CONTAINER
+    ====================================================== -->
+
+    <main class="container">
+
+
+        <!-- =================================================
+             STATISTICS
+        ================================================== -->
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h3>
+                    Total Jobs
+                </h3>
+
+                <div class="number">
+                    {{ total_jobs }}
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>
+                    Job Roles
+                </h3>
+
+                <div class="number">
+                    {{ total_roles }}
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>
+                    Total Skills
+                </h3>
+
+                <div class="number">
+                    {{ total_skills }}
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>
+                    Industries
+                </h3>
+
+                <div class="number">
+                    {{ total_industries }}
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>
+                    Locations
+                </h3>
+
+                <div class="number">
+                    {{ total_locations }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SALARY OVERVIEW
+        ================================================== -->
+
+        <div class="section">
+
+            <h2>
+                💰 Salary Overview
+            </h2>
+
+            <div class="salary-grid">
+
+                <div class="salary-card">
+
+                    <strong>
+                        ${{ "{:,.0f}".format(min_salary) }}
+                    </strong>
+
+                    <span>
+                        Minimum Salary
+                    </span>
+
+                </div>
+
+
+                <div class="salary-card">
+
+                    <strong>
+                        ${{ "{:,.0f}".format(average_salary) }}
+                    </strong>
+
+                    <span>
+                        Average Salary
+                    </span>
+
+                </div>
+
+
+                <div class="salary-card">
+
+                    <strong>
+                        ${{ "{:,.0f}".format(max_salary) }}
+                    </strong>
+
+                    <span>
+                        Maximum Salary
+                    </span>
+
+                </div>
+
+
+                <div class="salary-card">
+
+                    <strong>
+                        {{ average_experience }}
+                    </strong>
+
+                    <span>
+                        Average Experience (Years)
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             JOB SEARCH
+        ================================================== -->
+
+        <div class="section">
+
+            <h2>
+                🔎 Search Jobs
+            </h2>
+
+            <p>
+                Search available jobs by role, location
+                or industry.
+            </p>
+
+            <br>
+
+
+            <form
+                id="searchForm"
+                class="search-grid"
+            >
+
+
+                <!-- JOB -->
+
+                <input
+                    type="text"
+                    id="searchQuery"
+                    name="query"
+                    placeholder="Search job role..."
+                >
+
+
+                <!-- LOCATION -->
+
+                <select
+                    id="searchLocation"
+                    name="location"
+                >
+
+                    <option value="">
+                        All Locations
+                    </option>
+
+                    {% for location in locations %}
+
+                        <option value="{{ location }}">
+                            {{ location }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <!-- INDUSTRY -->
+
+                <select
+                    id="searchIndustry"
+                    name="industry"
+                >
+
+                    <option value="">
+                        All Industries
+                    </option>
+
+                    {% for industry in industries %}
+
+                        <option value="{{ industry }}">
+                            {{ industry }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <!-- SEARCH BUTTON -->
+
+                <button
+                    type="submit"
+                    class="btn"
+                >
+                    Search
+                </button>
+
+
+            </form>
+
+
+            <!-- SEARCH RESULTS -->
+
+            <div
+                id="searchResults"
+                style="margin-top:25px;"
+            >
+
+                <p style="color:#64748b;">
+                    Enter search criteria and click Search.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             CHARTS
+        ================================================== -->
+
+        <div class="charts">
+
+
+            <!-- JOB ROLE CHART -->
+
+            <div class="chart-box">
+
+                <h3>
+                    📌 Top Job Roles
+                </h3>
+
+                <canvas id="jobChart"></canvas>
+
+            </div>
+
+
+            <!-- INDUSTRY CHART -->
+
+            <div class="chart-box">
+
+                <h3>
+                    🏢 Top Industries
+                </h3>
+
+                <canvas id="industryChart"></canvas>
+
+            </div>
+
+
+            <!-- REMOTE CHART -->
+
+            <div class="chart-box">
+
+                <h3>
+                    💻 Remote Work Options
+                </h3>
+
+                <canvas id="remoteChart"></canvas>
+
+            </div>
+
+
+            <!-- COMPANY SIZE -->
+
+            <div class="chart-box">
+
+                <h3>
+                    🏭 Company Size
+                </h3>
+
+                <canvas id="companyChart"></canvas>
+
+            </div>
+
+
+            <!-- SKILL CHART -->
+
+            <div class="chart-box">
+
+                <h3>
+                    🔥 Most Demanded Skills
+                </h3>
+
+                <canvas id="skillChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             CAREER ANALYZER
+        ================================================== -->
+
+        <div
+            class="section"
+            style="margin-top:25px;"
+        >
+
+            <h2>
+                🎯 Career Analyzer
+            </h2>
+
+            <p>
+                Check how well your current skills match
+                your target job role.
+            </p>
+
+            <br>
+
+            <a
+                href="/career"
+                class="btn"
+            >
+                Open Career Analyzer →
+            </a>
+
+        </div>
+
+
+        <!-- =================================================
+             DATASET INFORMATION
+        ================================================== -->
+
+        <div class="section">
+
+            <h2>
+                📁 Dataset Information
+            </h2>
+
+            <p>
+                This dashboard analyzes job market data
+                containing job roles, industries, locations,
+                salaries, required skills, experience,
+                remote options and company sizes.
+            </p>
+
+            <br>
+
+            <div class="salary-grid">
+
+                <div class="salary-card">
+
+                    <strong>
+                        {{ total_jobs }}
+                    </strong>
+
+                    <span>
+                        Job Records
+                    </span>
+
+                </div>
+
+
+                <div class="salary-card">
+
+                    <strong>
+                        {{ total_roles }}
+                    </strong>
+
+                    <span>
+                        Unique Roles
+                    </span>
+
+                </div>
+
+
+                <div class="salary-card">
+
+                    <strong>
+                        {{ total_industries }}
+                    </strong>
+
+                    <span>
+                        Industries
+                    </span>
+
+                </div>
+
+
+                <div class="salary-card">
+
+                    <strong>
+                        {{ total_locations }}
+                    </strong>
+
+                    <span>
+                        Locations
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </main>
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer>
+
+        Job Market Skill Demand Analyzer
+
+        <br>
+
+        Career Recommendation System
+
+        <br>
+
+        © 2026
+
+    </footer>
+
+
+    <!-- =====================================================
+         CHART JAVASCRIPT
+    ====================================================== -->
+
+    <script>
+
+        /* =================================================
+           JOB ROLE CHART
+        ================================================= */
+
+        const jobLabels =
+            {{ job_labels | tojson }};
+
+        const jobValues =
+            {{ job_values | tojson }};
+
+
+        new Chart(
+            document.getElementById("jobChart"),
+            {
+
+                type: "bar",
+
+                data: {
+
+                    labels: jobLabels,
+
+                    datasets: [
+
+                        {
+
+                            label: "Number of Jobs",
+
+                            data: jobValues
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    plugins: {
+
+                        legend: {
+                            display: true
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+
+        /* =================================================
+           INDUSTRY CHART
+        ================================================= */
+
+        const industryLabels =
+            {{ industry_labels | tojson }};
+
+        const industryValues =
+            {{ industry_values | tojson }};
+
+
+        new Chart(
+            document.getElementById("industryChart"),
+            {
+
+                type: "bar",
+
+                data: {
+
+                    labels: industryLabels,
+
+                    datasets: [
+
+                        {
+
+                            label: "Number of Jobs",
+
+                            data: industryValues
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true
+
+                }
+
+            }
+        );
+
+
+        /* =================================================
+           REMOTE WORK CHART
+        ================================================= */
+
+        const remoteLabels =
+            {{ remote_labels | tojson }};
+
+        const remoteValues =
+            {{ remote_values | tojson }};
+
+
+        new Chart(
+            document.getElementById("remoteChart"),
+            {
+
+                type: "doughnut",
+
+                data: {
+
+                    labels: remoteLabels,
+
+                    datasets: [
+
+                        {
+
+                            label: "Remote Jobs",
+
+                            data: remoteValues
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true
+
+                }
+
+            }
+        );
+
+
+        /* =================================================
+           COMPANY SIZE CHART
+        ================================================= */
+
+        const companyLabels =
+            {{ company_labels | tojson }};
+
+        const companyValues =
+            {{ company_values | tojson }};
+
+
+        new Chart(
+            document.getElementById("companyChart"),
+            {
+
+                type: "pie",
+
+                data: {
+
+                    labels: companyLabels,
+
+                    datasets: [
+
+                        {
+
+                            label: "Companies",
+
+                            data: companyValues
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true
+
+                }
+
+            }
+        );
+
+
+        /* =================================================
+           SKILL DEMAND CHART
+        ================================================= */
+
+        const skillLabels =
+            {{ top_skills | tojson }};
+
+        const skillValues =
+            {{ top_skill_values | tojson }};
+
+
+        new Chart(
+            document.getElementById("skillChart"),
+            {
+
+                type: "bar",
+
+                data: {
+
+                    labels: skillLabels,
+
+                    datasets: [
+
+                        {
+
+                            label: "Skill Demand",
+
+                            data: skillValues
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    indexAxis: "y",
+
+                    responsive: true
+
+                }
+
+            }
+        );
+
+    </script>
+
+
+    <!-- EXTERNAL SCRIPT -->
+
+    <script
+        src="{{ url_for('static', filename='script.js') }}"
+    ></script>
+
+
+</body>
+
+</html>
